@@ -2,6 +2,7 @@
 <?php
 require_once __DIR__ . "/class/Database.php";
 require_once __DIR__ . "/class/Form.php";
+require_once __DIR__ . "/class/Auth.php";
 
 session_start();
 
@@ -25,27 +26,51 @@ $routes = [
     "artikel/hapus" => __DIR__ . "/module/artikel/hapus.php",
     "artikel/form-dinamis" => __DIR__ . "/module/artikel/form-dinamis.php",
 
+    // Route autentikasi
+    "auth/register" => __DIR__ . "/module/auth/register.php",
+    "auth/login" => __DIR__ . "/module/auth/login.php",
+    "auth/logout" => __DIR__ . "/module/auth/logout.php",
+
+    //Route dashboard
+    "dashboard/index" => __DIR__ . "/module/dashboard/index.php",
+
     // ROUTING BARANG
     "barang/index" => __DIR__ . "/module/barang/list.php",
     "barang/tambah" => __DIR__ . "/module/barang/add.php",
     "barang/ubah" => __DIR__ . "/module/barang/edit.php",
-    "barang/hapus" => __DIR__ . "/module/barang/delete.php"
+    "barang/hapus" => __DIR__ . "/module/barang/delete.php",
+
+    // ROUTING MAHASISWA
+    "mahasiswa/index" => __DIR__ . "/mahasiswa.php"
+
 ];
 
 $routeKey = $module . "/" . $page;
+
+// Route yang memerlukan login
+$protectedRoutes = [
+    "dashboard/index",
+    "artikel/tambah",
+    "artikel/ubah",
+    "artikel/hapus",
+    "barang/tambah",
+    "barang/ubah",
+    "barang/hapus"
+];
+
+// Periksa status login
+if (in_array($routeKey, $protectedRoutes, true)) {
+    Auth::requireLogin();
+}
 
 // Tampilkan header
 include __DIR__ . "/template/header.php";
 
 // Periksa route
 if (isset($routes[$routeKey])) {
-
     require $routes[$routeKey];
-
 } else {
-
     http_response_code(404);
-
     echo "<h2>404 - Modul atau halaman tidak ditemukan</h2>";
 }
 
